@@ -1,35 +1,25 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import "./App.css";
+import { ColorPicker } from "./components/color-picker";
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <main className=" bg-muted h-screen">
+      <form className="border-r w-96  border-border bg-background h-screen px-4 py-8 space-y-2">
+        <h1 className="text-muted-foreground text-3xl font-thin uppercase pb-8 tracking-widest">
+          🌸 Color Picker
+        </h1>
+        <h2 className="text-muted-foreground uppercase font-thin">Text</h2>
+        <div className="flex gap-4 border-border border px-4 py-2 rounded-lg bg-muted/50 justify-between">
+          <label className="text-muted-foreground text-sm font-light">Color</label>
+          <ColorPicker
+            onColorChange={(color) => {
+              console.log(color);
+            }}
+          />
+        </div>
+      </form>
+    </main>
+  );
 }
 
-export default App
+export default App;
