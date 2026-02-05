@@ -3,9 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 export function ColorPicker() {
   const [selectedHue, setSelectedHue] = useState(0);
-  const [selectedLightness, setSelectedLightness] =
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    useState(65);
+  const [selectedLightness, setSelectedLightness] = useState(65);
 
   const [visible, setVisible] = useState(false);
 
@@ -162,7 +160,6 @@ function LightnessArc({
   lightnessMax,
   value,
   onChange,
-  paletteSize,
 }: LightnessArcProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -171,12 +168,6 @@ function LightnessArc({
   const startRad = (startAngle * Math.PI) / 180;
   const endRad = (endAngle * Math.PI) / 180;
   const angleRange = endRad - startRad;
-
-  // Calculate handle position on arc
-  // value=1 (lightnessMax) -> startRad (top), value=0 (lightnessMin) -> endRad (bottom)
-  const currentAngle = endRad - value * angleRange;
-  const handleX = cx + radius * Math.cos(currentAngle);
-  const handleY = cy + radius * Math.sin(currentAngle);
 
   // Update value from pointer position
   const updateFromPointer = useCallback(
@@ -307,8 +298,6 @@ function LightnessArc({
         }}
         animate={{
           fill: `hsl(${hue} 75 ${lightnessMin + value * (lightnessMax - lightnessMin)})`,
-          // cx: handleX,
-          // cy: handleY,
           offsetDistance: `${(1 - value) * 100}%`,
           scale: isDragging ? 1.15 : 1,
         }}
