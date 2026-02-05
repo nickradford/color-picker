@@ -280,8 +280,8 @@ function LightnessArc({
       />
       {/* Gradient path */}
       <motion.path
+        className="fill-none cursor-pointer"
         d={pathD}
-        fill="none"
         animate={{
           stroke: `url(#lightnessGradient-${hue})`,
         }}
