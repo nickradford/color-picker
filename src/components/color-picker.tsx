@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 
 export function ColorPicker() {
   const [selectedHue, setSelectedHue] = useState(0);
+  const [selectedLightness, setSelectedLightness] =
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    useState(65);
 
   const [visible, setVisible] = useState(false);
 
@@ -12,12 +15,42 @@ export function ColorPicker() {
   const paletteSize = 160;
   const radius = 54;
 
+  const lightnessMin = 25;
+  const lightnessMax = 80;
+  const arcOffset = 32;
+  const arcStrokeWidth = 10;
+  const arcRadius = 72;
+  const arcAngle = 60;
+  const arcStartAngle = -arcAngle / 2;
+  const arcEndAngle = arcAngle / 2;
+
   const containerSize = paletteSize + 20;
   const center = paletteSize / 2;
 
   const triggerRef = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line
   const triggerRect = triggerRef?.current?.getBoundingClientRect();
+
+  const generateArcPath = (
+    cx: number,
+    cy: number,
+    r: number,
+    startAngle: number,
+    endAngle: number,
+  ) => {
+    // Angles: 0° = right, 90° = down, -90° = up
+    const start = {
+      x: cx + r * Math.cos((startAngle * Math.PI) / 180),
+      y: cy + r * Math.sin((startAngle * Math.PI) / 180),
+    };
+    const end = {
+      x: cx + r * Math.cos((endAngle * Math.PI) / 180),
+      y: cy + r * Math.sin((endAngle * Math.PI) / 180),
+    };
+    const largeArcFlag = endAngle - startAngle <= 180 ? 0 : 1;
+
+    return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+  };
 
   return (
     <>
@@ -55,8 +88,8 @@ export function ColorPicker() {
                 top: triggerRect!.top - containerSize / 2 + triggerRect!.height / 2,
               }}
               animate={{
-                boxShadow: `0px 0px 24px hsl(${selectedHue} 75 65)`,
-                background: `hsl(${selectedHue} 75 65)`,
+                boxShadow: `0px 0px 12px hsl(${selectedHue} 75 ${selectedLightness})`,
+                background: `hsl(${selectedHue} 75 ${selectedLightness})`,
                 scale: 1,
                 opacity: 1,
               }}
@@ -99,6 +132,72 @@ export function ColorPicker() {
                     />
                   );
                 })}
+                <motion.svg
+                  width={arcRadius + arcStrokeWidth + arcOffset + 20}
+                  height={paletteSize + 40}
+                  viewBox={`0 -20 ${arcRadius + arcStrokeWidth + arcOffset + 20} ${paletteSize + 40}`}
+                  initial={{ scale: 0.9, opacity: 0, x: -10 }}
+                  animate={{ scale: 1, opacity: 1, x: 0 }}
+                  exit={{ scale: 0.9, opacity: 0, x: -10 }}
+                  transition={{ delay: 0.15 }}
+                  style={{
+                    position: "absolute",
+                    left: center,
+                    top: -20,
+                    pointerEvents: "none",
+                  }}
+                >
+                  <defs>
+                    <linearGradient
+                      id={`lightnessGradient-${selectedHue}`}
+                      x1="0%"
+                      y1="0%"
+                      x2="0%"
+                      y2="100%"
+                    >
+                      <motion.stop
+                        offset="0%"
+                        animate={{
+                          stopColor: `hsl(${selectedHue}, 75%, ${lightnessMax}%)`,
+                        }}
+                      />
+                      <motion.stop
+                        offset="100%"
+                        animate={{
+                          stopColor: `hsl(${selectedHue}, 75%, ${lightnessMin}%)`,
+                        }}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <motion.path
+                    d={generateArcPath(
+                      0,
+                      center,
+                      arcRadius + arcOffset + arcStrokeWidth / 2,
+                      arcStartAngle,
+                      arcEndAngle,
+                    )}
+                    fill="none"
+                    animate={{
+                      stroke: `hsl(${selectedHue} 75 65 / 0.75)`,
+                    }}
+                    strokeWidth={arcStrokeWidth + 3}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={generateArcPath(
+                      0,
+                      center,
+                      arcRadius + arcOffset + arcStrokeWidth / 2,
+                      arcStartAngle,
+                      arcEndAngle,
+                    )}
+                    fill="none"
+                    stroke={`url(#lightnessGradient-${selectedHue})`}
+                    strokeWidth={arcStrokeWidth}
+                    strokeLinecap="round"
+                  />
+                </motion.svg>
               </motion.div>
             </motion.div>
           </>
