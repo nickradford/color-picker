@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 export function ColorPicker() {
   const [selectedHue, setSelectedHue] = useState(0);
-  const [selectedLightness, setSelectedLightness] = useState(65);
 
   const [visible, setVisible] = useState(false);
 
@@ -12,7 +11,6 @@ export function ColorPicker() {
   const hues = Array.from({ length: colorCount }).map((_, index) => index * colorDelta);
   const paletteSize = 160;
   const radius = 54;
-  const lightnessArcRadius = 72;
 
   const containerSize = paletteSize + 20;
   const center = paletteSize / 2;
@@ -21,36 +19,17 @@ export function ColorPicker() {
   // eslint-disable-next-line
   const triggerRect = triggerRef?.current?.getBoundingClientRect();
 
-  function generateArcPath(center: number, radius: number): string {
-    // Convert clock positions to degrees
-    const startAngle = 300; // 1 o'clock (top/light)
-    const endAngle = 60; // 5 o'clock (bottom/dark)
-
-    const start = polarToCartesian(center, center, lightnessArcRadius, startAngle);
-    const end = polarToCartesian(center, center, lightnessArcRadius, endAngle);
-
-    // Arc is 120°, so less than 180°, use "0" for largeArcFlag
-    const largeArcFlag = "1";
-
-    return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
-  }
-  function polarToCartesian(
-    centerX: number,
-    centerY: number,
-    radius: number,
-    angleInDegrees: number,
-  ) {
-    const angleInRadians = (angleInDegrees * Math.PI) / 180.0;
-    return {
-      x: centerX + radius * Math.cos(angleInRadians),
-      y: centerY + radius * Math.sin(angleInRadians),
-    };
-  }
-
   return (
     <>
-      <div className="relative" ref={triggerRef}>
-        <Swatch hue={selectedHue} size={20} x={0} y={10} onSelect={() => setVisible(true)}></Swatch>
+      <div className="relative top-2.5 -left-2.5">
+        <Swatch
+          hue={selectedHue}
+          size={20}
+          x={0}
+          y={0}
+          onSelect={() => setVisible(true)}
+          swatchRef={triggerRef}
+        ></Swatch>
       </div>
       <AnimatePresence>
         {visible && (
@@ -68,9 +47,6 @@ export function ColorPicker() {
                 width: containerSize,
                 height: containerSize,
                 borderRadius: containerSize,
-                left: "50%",
-                top: "50%",
-                transform: "translate(-50%, -50%)",
               }}
               initial={{
                 scale: 0.9,
@@ -124,26 +100,6 @@ export function ColorPicker() {
                   );
                 })}
               </motion.div>
-              <svg
-                className="absolute pointer-events-none  bg-black/20"
-                style={{
-                  width: containerSize + 80,
-                  height: containerSize + 80,
-                }}
-              >
-                <defs>
-                  <linearGradient id="lightnessGradient" gradientUnits="userSpaceOnUse">
-                    {/* Light to dark stops for current hue */}
-                  </linearGradient>
-                </defs>
-                <path
-                  d={generateArcPath(center + 40, radius)}
-                  stroke="black"
-                  strokeWidth={8}
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
             </motion.div>
           </>
         )}
@@ -156,14 +112,25 @@ type SwatchProps = {
   hue: number;
   x: number;
   y: number;
+  swatchRef?: Ref<HTMLDivElement>;
   onSelect: () => void;
   size?: number;
   saturation?: number;
   lightness?: number;
 };
-function Swatch({ hue, x, y, onSelect, size = 32, saturation = 75, lightness = 65 }: SwatchProps) {
+function Swatch({
+  hue,
+  x,
+  y,
+  onSelect,
+  swatchRef,
+  size = 32,
+  saturation = 75,
+  lightness = 65,
+}: SwatchProps) {
   return (
     <motion.div
+      ref={swatchRef}
       whileHover={{
         scale: 1.15,
       }}
